@@ -1,12 +1,10 @@
 from time import ticks_ms, ticks_diff
 from machine import Pin
-from enum import Enum
 
-class ButtonState(Enum):
+class ButtonState:
     IDLE = 0
     PRESSED = 1
     HELD = 2
-
 
 class Button:
     instances = []
@@ -41,38 +39,37 @@ class Button:
         if not self.is_enabled:
             return
 
-        match self.state:
-            case ButtonState.IDLE:
-                if not self.pin.value():
-                    self.state = ButtonState.PRESSED
-                    self.time_pressed = ticks_ms()
-                    self.suppressed = False
+        if self.state == ButtonState.IDLE:
+            if not self.pin.value():
+                self.state = ButtonState.PRESSED
+                self.time_pressed = ticks_ms()
+                self.suppressed = False
 
-            case ButtonState.PRESSED:
-                if ticks_diff(ticks_ms(), self.time_pressed) >= self.DEBOUNCE_INTERVAL:
-                    if not self.pin.value(): # still pressed
-                        if ticks_diff(ticks_ms(), self.time_pressed) >= self.HOLD_INTERVAL:
-                            # If suppressed (by virtual button) or partner is pressed (potential combo), don't fire hold
-                            if self.suppressed:
-                                pass 
-                            elif self.partner and self.partner.is_pressed():
-                                pass 
-                            else:
-                                self.state = ButtonState.HELD
-                                self.hold_callback(*self.args)
+        elif self.state == ButtonState.PRESSED:
+            if ticks_diff(ticks_ms(), self.time_pressed) >= self.DEBOUNCE_INTERVAL:
+                if not self.pin.value(): # still pressed
+                    if ticks_diff(ticks_ms(), self.time_pressed) >= self.HOLD_INTERVAL:
+                        # If suppressed (by virtual button) or partner is pressed (potential combo), don't fire hold
+                        if self.suppressed:
+                            pass 
+                        elif self.partner and self.partner.is_pressed():
+                            pass 
+                        else:
+                            self.state = ButtonState.HELD
+                            self.hold_callback(*self.args)
 
-                    else: # released
-                        if not self.suppressed:
-                            self.callback(*self.args)
-                        self.state = ButtonState.IDLE
-                        self.time_pressed = 0
-                        self.suppressed = False
-                        
-            case ButtonState.HELD:
-                if self.pin.value(): # released
+                else: # released
+                    if not self.suppressed:
+                        self.callback(*self.args)
                     self.state = ButtonState.IDLE
                     self.time_pressed = 0
                     self.suppressed = False
+                        
+        if self.state == ButtonState.HELD:
+            if self.pin.value(): # released
+                self.state = ButtonState.IDLE
+                self.time_pressed = 0
+                self.suppressed = False
  
 
     def set_enabled(self, enabled: bool):
@@ -82,8 +79,3 @@ class Button:
     def update_all(cls):
         for button in cls.instances:
             button.compute()
-
-
-
-
-
