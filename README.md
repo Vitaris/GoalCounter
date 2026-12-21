@@ -1,5 +1,5 @@
 # Universal Goal Counter
-![Project Image](link_to_image)
+![Project Image](https://github.com/Vitaris/GoalCounter/blob/main/CAD%20models/Goal_Meter.jpg)
 (Button debouncing by micropython library: https://github.com/jmcclin2/updebouncein)
 
 ## Overview
