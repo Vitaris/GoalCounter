@@ -1,55 +1,32 @@
-from graphics import WHITE
-from ws2812_matrix import ws2812_matrix
-from graphics import *
-from array import array
+from graphics import WHITE, BLACK
 
 
 class GoalCounter:
-    def __init__(self, background_color=BLACK):
-        self.matrix = ws2812_matrix(28, 2, matrixes_count=2, brightness=0.1)
+    """Default mode: click adds a goal, hold removes one. Each button controls the matrix above it."""
+    BRIGHTNESS = 0.2
+
+    def __init__(self, color=WHITE, background_color=BLACK):
+        self.color = color
         self.background_color = background_color
+        self.scores = [0, 0]
+        self.dirty = True
 
+    def enter(self, display):
+        display.change_brightness(self.BRIGHTNESS)
+        self.dirty = True
 
+    def on_click(self, button):
+        self.scores[button] = (self.scores[button] + 1) % 100
+        self.dirty = True
 
+    def on_hold(self, button):
+        self.scores[button] = (self.scores[button] - 1) % 100
+        self.dirty = True
 
-
-        self.score_0 = 0
-        self.score_1 = 0
-
-    def show_symbol(self, symbol, offset=0, color=WHITE, backround=BLACK):
-        offset *= 64
-        matrix = self._translate_8x8_to_led(symbol)
-        self._set_none_or_color(matrix, 0, offset, color, backround)
-        self.ws2812.pixels_show()
-
-    def show_number(self, number, offset=0, color=WHITE, backround=BLACK):
-        colors = array("I", [self.background_color] * 128)
-
-        offset *= 64
-        if number < 0 and number > 99 :
-            print(f'Given number is outside range 0-99: {number}')
-            return 
-        
-        digits = [int(x) for x in str(number)]
-        digits.reverse()
-
-        i = 0
-        for digit in digits:
-            matrix = self._translate_4x8_to_led(raw_digits[digit])
-            self._set_none_or_color(matrix, i, offset, color, backround)
-            i += 1
-
-        if len(digits) == 1:
-            matrix = self._translate_4x8_to_led(raw_blank)
-            self._set_none_or_color(matrix, i, offset, color, backround)
-
-        self.ws2812.pixels_show()
-
-
-    def _set_none_or_color(self, matrix, i, offset, color, backround):
-        lenght = len(matrix)
-        for pixel in range(len(matrix)):
-            if matrix[pixel] == 1:
-                self.ws2812.pixel_set(pixel + (i * lenght) + offset, color)
-            elif matrix[pixel] == 0:
-                self.ws2812.pixel_set(pixel + (i * lenght) + offset, backround)
+    def update(self, display):
+        if not self.dirty:
+            return
+        self.dirty = False
+        for offset, score in enumerate(self.scores):
+            display.show_number(score, offset=offset, color=self.color, background=self.background_color)
+        display.show()

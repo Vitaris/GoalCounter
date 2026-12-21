@@ -3,12 +3,13 @@ RED:    int = 0x00FF00      # Green=00, Red=FF, Blue=00
 GREEN:  int = 0xFF0000      # Green=FF, Red=00, Blue=00
 BLUE:   int = 0x0000FF      # Green=00, Red=00, Blue=FF
 WHITE:  int = 0xFFFFFF      # All channels full brightness
-YELLOW: int = 0x00FF80      # Green=FF, Red=FF, Blue=00
-ORANGE: int = 0x00FF50      # Green=FF, Red=FF, Blue=00
-CYAN:   int = 0x00FFFF      # Green=FF, Red=00, Blue=FF
-PURPLE: int = 0x00B4FF      # Green=B4, Red=FF, Blue=FF
+YELLOW: int = 0x96FF00      # Green=96, Red=FF, Blue=00
+ORANGE: int = 0x50FF00      # Green=50, Red=FF, Blue=00
+CYAN:   int = 0xFF00FF      # Green=FF, Red=00, Blue=FF
+PURPLE: int = 0x00B4FF      # Green=00, Red=B4, Blue=FF
 BLACK:  int = 0x000000      # Off
 COLORS: tuple[int, ...] = (RED, YELLOW, ORANGE, GREEN, CYAN, BLUE, PURPLE, WHITE)
+COLORS_LIST: tuple[int, ...] = (RED, YELLOW, ORANGE, GREEN, CYAN, BLUE, PURPLE)
 
 # Digits
 raw_digits = {

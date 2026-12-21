@@ -14,13 +14,50 @@ class ws2812_matrix:
                  matrix_size: int = 8,
                  matrixes_count: int = 1,
                  brightness: float = 1.0):
-        self.ws2812: ws2812 = ws2812((matrix_size ** 2) * matrixes_count, pin_num, brightness)
+        self.pixels_per_matrix: int = matrix_size ** 2
+        self.ws2812: ws2812 = ws2812(self.pixels_per_matrix * matrixes_count, pin_num, brightness)
+        # Colors in LED (wiring) order, sent to the strip by show()
+        self.frame: array = array("I", [BLACK] * (self.pixels_per_matrix * matrixes_count))
 
     def matrix_show(self, colors: array):
         self.ws2812.pixels_show(colors)
 
+    def show(self):
+        self.ws2812.pixels_show(self.frame)
+
+    def fill(self, color: int, offset: int = 0):
+        start = offset * self.pixels_per_matrix
+        for i in range(start, start + self.pixels_per_matrix):
+            self.frame[i] = color
+
+    def fill_all(self, color: int):
+        for i in range(len(self.frame)):
+            self.frame[i] = color
+
+    def show_symbol(self, symbol, offset: int = 0, color: int = WHITE, background: int = BLACK):
+        """Draws an 8x8 symbol (row-major list of 0/1) into the frame buffer of matrix `offset`."""
+        self._blit(self._translate_8x8_to_led(symbol), offset * self.pixels_per_matrix, color, background)
+
+    def show_number(self, number: int, offset: int = 0, color: int = WHITE, background: int = BLACK):
+        """Draws a number 0-99 into the frame buffer of matrix `offset`."""
+        if number < 0 or number > 99:
+            print(f'Given number is outside range 0-99: {number}')
+            return
+
+        start = offset * self.pixels_per_matrix
+        half = self.pixels_per_matrix // 2
+        tens = raw_digits[number // 10] if number >= 10 else raw_blank
+        # The ones digit occupies the first half of the matrix in LED order
+        self._blit(self._translate_4x8_to_led(raw_digits[number % 10]), start, color, background)
+        self._blit(self._translate_4x8_to_led(tens), start + half, color, background)
+
+    def _blit(self, mask, start: int, color: int, background: int):
+        frame = self.frame
+        for i in range(len(mask)):
+            frame[start + i] = color if mask[i] else background
+
     def change_brightness(self, brightness: float):
-        self.ws2812.brightness = brightness
+        self.ws2812.brightness = min(1.0, max(0.0, brightness))
 
     def increase_brightness(self, step: float = 0.1):
         self.ws2812.brightness = min(1.0, self.ws2812.brightness + step)
